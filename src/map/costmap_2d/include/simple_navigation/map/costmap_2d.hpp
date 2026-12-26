@@ -27,7 +27,9 @@ class Costmap2D {
 
   bool inBounds(GridIndex index) const { return grid_.inBounds(index); }
   std::size_t toIndex(GridIndex index) const { return grid_.toIndex(index); }
-  GridIndex fromIndex(std::size_t index) const { return grid_.fromIndex(index); }
+  GridIndex fromIndex(std::size_t index) const {
+    return grid_.fromIndex(index);
+  }
 
   const std::vector<std::int8_t>& data() const { return grid_.data(); }
   std::vector<std::int8_t>& data() { return grid_.data(); }
@@ -42,8 +44,12 @@ class Costmap2D {
 
   bool isTraversable(GridIndex index) const { return !isLethal(index); }
 
-  Point2D gridToWorld(GridIndex index) const { return grid_.gridToWorld(index); }
-  GridIndex worldToGrid(Point2D point) const { return grid_.worldToGrid(point); }
+  Point2D gridToWorld(GridIndex index) const {
+    return grid_.gridToWorld(index);
+  }
+  GridIndex worldToGrid(Point2D point) const {
+    return grid_.worldToGrid(point);
+  }
 
   const GridMap<std::int8_t>& grid() const { return grid_; }
   GridMap<std::int8_t>& grid() { return grid_; }

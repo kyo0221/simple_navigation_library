@@ -35,8 +35,7 @@ DijkstraPlanner::DijkstraPlanner(DijkstraParams params) : params_(params) {}
 PlanResult DijkstraPlanner::plan(const PlanRequest& request) {
   PlanResult result;
   const Costmap2D& costmap = request.costmap;
-  if (costmap.width() <= 0 || costmap.height() <= 0 ||
-      costmap.data().empty()) {
+  if (costmap.width() <= 0 || costmap.height() <= 0 || costmap.data().empty()) {
     return result;
   }
   const GridIndex start =

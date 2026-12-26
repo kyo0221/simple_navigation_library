@@ -45,8 +45,7 @@ AStarPlanner::AStarPlanner(AStarParams params) : params_(params) {}
 PlanResult AStarPlanner::plan(const PlanRequest& request) {
   PlanResult result;
   const Costmap2D& costmap = request.costmap;
-  if (costmap.width() <= 0 || costmap.height() <= 0 ||
-      costmap.data().empty()) {
+  if (costmap.width() <= 0 || costmap.height() <= 0 || costmap.data().empty()) {
     return result;
   }
   const GridIndex start =
@@ -71,7 +70,7 @@ PlanResult AStarPlanner::plan(const PlanRequest& request) {
   const std::size_t start_index = costmap.toIndex(start);
   g_score[start_index] = 0.0;
   open.push({start, params_.heuristic_weight *
-                       heuristic(start, goal, params_.allow_diagonal)});
+                        heuristic(start, goal, params_.allow_diagonal)});
   int expanded = 0;
   while (!open.empty()) {
     if (expanded >= params_.max_iterations) {
@@ -110,9 +109,9 @@ PlanResult AStarPlanner::plan(const PlanRequest& request) {
       if (tentative + kEpsilon < g_score[next_index]) {
         g_score[next_index] = tentative;
         came_from[next_index] = static_cast<int>(current_index);
-        open.push({next, tentative +
-                             params_.heuristic_weight *
-                                 heuristic(next, goal, params_.allow_diagonal)});
+        open.push({next, tentative + params_.heuristic_weight *
+                                         heuristic(next, goal,
+                                                   params_.allow_diagonal)});
       }
     }
   }
