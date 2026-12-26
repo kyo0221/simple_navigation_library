@@ -23,7 +23,3 @@ cmake --build build
 ```bash
 ctest --test-dir build --output-on-failure
 ```
-
-## ROS 2
-
-ROS 2 ノード、メッセージ変換、TF、パラメータ処理は別リポジトリで管理します。
