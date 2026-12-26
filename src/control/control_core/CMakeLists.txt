@@ -1,0 +1,2 @@
+snl_add_interface_library(snl_control_core control_core DEPENDS simple_navigation::core)
+snl_install(snl_control_core)

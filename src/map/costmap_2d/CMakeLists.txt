@@ -1,0 +1,2 @@
+snl_add_interface_library(snl_costmap_2d costmap_2d DEPENDS simple_navigation::core)
+snl_install(snl_costmap_2d)

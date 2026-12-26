@@ -1,0 +1,3 @@
+snl_add_interface_library(snl_collision_checker collision_checker
+  DEPENDS simple_navigation::core simple_navigation::costmap_2d)
+snl_install(snl_collision_checker)
