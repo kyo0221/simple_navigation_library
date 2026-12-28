@@ -37,9 +37,9 @@ ControlResult PurePursuitController::compute(const ControlRequest& request) {
       return result;
     }
     Twist2D desired;
-    desired.wz = std::clamp(angleDifference(goal.yaw, request.pose.yaw),
-                            params_.limits.min_vel_theta,
-                            params_.limits.max_vel_theta);
+    desired.wz =
+        std::clamp(angleDifference(goal.yaw, request.pose.yaw),
+                   params_.limits.min_vel_theta, params_.limits.max_vel_theta);
     result.status = Status::kSuccess;
     result.command =
         applyLimits(desired, request.velocity, params_.limits, request.dt);
@@ -75,8 +75,7 @@ ControlResult PurePursuitController::compute(const ControlRequest& request) {
           2.0 * local.y / (local.x * local.x + local.y * local.y);
       double vx = params_.limits.max_vel_x;
       if (std::abs(curvature) > kEpsilon) {
-        vx = std::min(vx,
-                      params_.limits.max_vel_theta / std::abs(curvature));
+        vx = std::min(vx, params_.limits.max_vel_theta / std::abs(curvature));
       }
       vx = std::max(vx, params_.limits.min_vel_x);
       desired.vx = vx;

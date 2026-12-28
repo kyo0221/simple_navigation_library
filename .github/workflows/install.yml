@@ -1,0 +1,39 @@
+name: install
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and install library
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="${{ runner.temp }}/simple_navigation_library"
+          cmake --build build --parallel
+          cmake --install build
+      - name: Build consumer
+        run: |
+          cmake -S tests/consumer -B build-consumer \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${{ runner.temp }}/simple_navigation_library"
+          cmake --build build-consumer --parallel
+      - name: Run consumer
+        run: ./build-consumer/snl_consumer

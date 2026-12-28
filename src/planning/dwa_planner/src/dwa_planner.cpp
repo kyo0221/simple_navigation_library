@@ -67,43 +67,43 @@ LocalPlanResult DwaPlanner::compute(const LocalPlanRequest& request) {
   }
   // Dynamic window is bounded by acceleration and velocity limits.
   const double dt = request.dt;
-  double vx_low = std::max(params_.limits.min_vel_x,
-                           request.velocity.vx - params_.limits.max_accel_x * dt);
-  double vx_high = std::min(
-      params_.limits.max_vel_x,
-      request.velocity.vx + params_.limits.max_accel_x * dt);
-  double vy_low = params_.motion_model == MotionModel::kHolonomic
-                      ? std::max(params_.limits.min_vel_y,
-                                 request.velocity.vy -
-                                     params_.limits.max_accel_y * dt)
-                      : 0.0;
-  double vy_high = params_.motion_model == MotionModel::kHolonomic
-                       ? std::min(params_.limits.max_vel_y,
-                                  request.velocity.vy +
-                                      params_.limits.max_accel_y * dt)
-                       : 0.0;
-  double wz_low = std::max(
-      params_.limits.min_vel_theta,
-      request.velocity.wz - params_.limits.max_accel_theta * dt);
-  double wz_high = std::min(
-      params_.limits.max_vel_theta,
-      request.velocity.wz + params_.limits.max_accel_theta * dt);
+  double vx_low =
+      std::max(params_.limits.min_vel_x,
+               request.velocity.vx - params_.limits.max_accel_x * dt);
+  double vx_high =
+      std::min(params_.limits.max_vel_x,
+               request.velocity.vx + params_.limits.max_accel_x * dt);
+  double vy_low =
+      params_.motion_model == MotionModel::kHolonomic
+          ? std::max(params_.limits.min_vel_y,
+                     request.velocity.vy - params_.limits.max_accel_y * dt)
+          : 0.0;
+  double vy_high =
+      params_.motion_model == MotionModel::kHolonomic
+          ? std::min(params_.limits.max_vel_y,
+                     request.velocity.vy + params_.limits.max_accel_y * dt)
+          : 0.0;
+  double wz_low =
+      std::max(params_.limits.min_vel_theta,
+               request.velocity.wz - params_.limits.max_accel_theta * dt);
+  double wz_high =
+      std::min(params_.limits.max_vel_theta,
+               request.velocity.wz + params_.limits.max_accel_theta * dt);
   if (vx_low > vx_high) {
-    vx_low = vx_high = clampValue(request.velocity.vx,
-                                  params_.limits.min_vel_x,
+    vx_low = vx_high = clampValue(request.velocity.vx, params_.limits.min_vel_x,
                                   params_.limits.max_vel_x);
   }
   if (vy_low > vy_high) {
-    vy_low = vy_high = params_.motion_model == MotionModel::kHolonomic
-                           ? clampValue(request.velocity.vy,
-                                        params_.limits.min_vel_y,
-                                        params_.limits.max_vel_y)
-                           : 0.0;
+    vy_low = vy_high =
+        params_.motion_model == MotionModel::kHolonomic
+            ? clampValue(request.velocity.vy, params_.limits.min_vel_y,
+                         params_.limits.max_vel_y)
+            : 0.0;
   }
   if (wz_low > wz_high) {
-    wz_low = wz_high = clampValue(request.velocity.wz,
-                                  params_.limits.min_vel_theta,
-                                  params_.limits.max_vel_theta);
+    wz_low = wz_high =
+        clampValue(request.velocity.wz, params_.limits.min_vel_theta,
+                   params_.limits.max_vel_theta);
   }
   const std::vector<double> vx_samples =
       sampleRange(vx_low, vx_high, params_.sampling.vx_samples);
@@ -117,15 +117,15 @@ LocalPlanResult DwaPlanner::compute(const LocalPlanRequest& request) {
     return result;
   }
   const int steps = std::max(
-      1, static_cast<int>(std::round(
-             params_.sampling.sim_time /
-             std::max(params_.sampling.sim_step, kEpsilon))));
+      1, static_cast<int>(
+             std::round(params_.sampling.sim_time /
+                        std::max(params_.sampling.sim_step, kEpsilon))));
   double best_score = -std::numeric_limits<double>::infinity();
   Twist2D best_command;
   Trajectory best_trajectory;
-  double max_speed = std::max(
-      params_.limits.max_vel_x,
-      std::hypot(params_.limits.max_vel_x, params_.limits.max_vel_y));
+  double max_speed =
+      std::max(params_.limits.max_vel_x,
+               std::hypot(params_.limits.max_vel_x, params_.limits.max_vel_y));
   for (double vx : vx_samples) {
     for (double vy : vy_samples) {
       for (double wz : wz_samples) {
@@ -136,8 +136,8 @@ LocalPlanResult DwaPlanner::compute(const LocalPlanRequest& request) {
         trajectory.reserve(static_cast<std::size_t>(steps));
         Pose2D pose = request.pose;
         for (int i = 0; i < steps; ++i) {
-          pose = kinematics_->propagate(pose, command,
-                                        params_.sampling.sim_step);
+          pose =
+              kinematics_->propagate(pose, command, params_.sampling.sim_step);
           trajectory.push_back(
               {pose, command,
                static_cast<double>(i + 1) * params_.sampling.sim_step});
@@ -147,20 +147,19 @@ LocalPlanResult DwaPlanner::compute(const LocalPlanRequest& request) {
         }
         // Weighted cost terms: heading, clearance, velocity, path, and goal.
         const Pose2D& end = trajectory.back().pose;
-        const double goal_heading =
-            std::atan2(goal.y - end.y, goal.x - end.x);
+        const double goal_heading = std::atan2(goal.y - end.y, goal.x - end.x);
         const double heading_score =
             1.0 - std::abs(angleDifference(end.yaw, goal_heading)) / kPi;
         int max_cost = 0;
         for (const TrajectoryPoint& point : trajectory) {
-          const GridIndex index = request.costmap.worldToGrid(
-              {point.pose.x, point.pose.y});
+          const GridIndex index =
+              request.costmap.worldToGrid({point.pose.x, point.pose.y});
           if (!request.costmap.inBounds(index)) {
             max_cost = 100;
             break;
           }
-          max_cost = std::max(
-              max_cost, static_cast<int>(request.costmap.cost(index)));
+          max_cost =
+              std::max(max_cost, static_cast<int>(request.costmap.cost(index)));
         }
         const double clearance_score =
             1.0 - static_cast<double>(std::max(0, max_cost)) / 100.0;

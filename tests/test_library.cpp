@@ -36,8 +36,7 @@ Costmap2D makeCostmap(int width, int height, double resolution, Point2D origin,
 
 int main() {
   check(std::abs(normalizeAngle(3.0 * kPi) - kPi) < 1e-9, "normalizeAngle");
-  check(std::abs(angleDifference(0.1, -0.1) - 0.2) < 1e-9,
-        "angleDifference");
+  check(std::abs(angleDifference(0.1, -0.1) - 0.2) < 1e-9, "angleDifference");
 
   GridMap<int> grid(10, 10, 1.0, {0.0, 0.0}, std::vector<int>(100, 0));
   check(grid.worldToGrid({1.5, 2.5}) == GridIndex{1, 2}, "worldToGrid");
@@ -68,8 +67,7 @@ int main() {
   limits.max_accel_theta = 1.0;
   const Twist2D limited =
       applyLimits({1.0, 0.0, 1.0}, {0.0, 0.0, 0.0}, limits, 0.1);
-  check(limited.vx <= 0.1 + 1e-9 && limited.wz <= 0.1 + 1e-9,
-        "applyLimits");
+  check(limited.vx <= 0.1 + 1e-9 && limited.wz <= 0.1 + 1e-9, "applyLimits");
 
   std::vector<std::int8_t> data(100, 0);
   data[5 * 10 + 5] = Costmap2D::kLethal;
@@ -84,17 +82,14 @@ int main() {
 
   Footprint footprint{{{0.4, 0.4}, {0.4, -0.4}, {-0.4, -0.4}, {-0.4, 0.4}}};
   const CollisionChecker checker(footprint);
-  check(checker.isCollisionFree(costmap, {1.5, 1.5, 0.0}),
-        "collision free");
+  check(checker.isCollisionFree(costmap, {1.5, 1.5, 0.0}), "collision free");
   check(!checker.isCollisionFree(costmap, {5.5, 5.5, 0.0}),
         "collision detected");
 
   std::vector<std::int8_t> free_data(100, 0);
-  const Costmap2D free_map =
-      makeCostmap(10, 10, 1.0, {0.0, 0.0}, free_data);
+  const Costmap2D free_map = makeCostmap(10, 10, 1.0, {0.0, 0.0}, free_data);
   AStarPlanner astar;
-  const PlanRequest plan_request{
-      {1.5, 1.5, 0.0}, {8.5, 8.5, 0.0}, free_map};
+  const PlanRequest plan_request{{1.5, 1.5, 0.0}, {8.5, 8.5, 0.0}, free_map};
   const PlanResult astar_result = astar.plan(plan_request);
   check(astar_result.status == Status::kSuccess, "astar success");
   check(!astar_result.path.empty(), "astar path");
@@ -111,13 +106,13 @@ int main() {
 
   Path straight{{1.5, 1.5, 0.0}, {8.5, 1.5, 0.0}};
   PurePursuitController pure_pursuit;
-  const ControlResult control_result = pure_pursuit.compute(
-      {{1.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, straight, 0.1});
+  const ControlResult control_result =
+      pure_pursuit.compute({{1.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, straight, 0.1});
   check(control_result.status == Status::kSuccess, "pure pursuit success");
   check(control_result.command.vx > 0.0, "pure pursuit forward");
   check(std::abs(control_result.command.wz) < 0.1, "pure pursuit straight");
-  const ControlResult goal_result = pure_pursuit.compute(
-      {{8.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, straight, 0.1});
+  const ControlResult goal_result =
+      pure_pursuit.compute({{8.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, straight, 0.1});
   check(goal_result.goal_reached, "pure pursuit goal");
 
   PurePursuitParams holonomic_params;
@@ -142,13 +137,13 @@ int main() {
   dwa_params.goal_tolerance.xy = 0.2;
   DwaPlanner dwa(dwa_params);
   Path dwa_path{{1.5, 1.5, 0.0}, {8.5, 1.5, 0.0}};
-  const LocalPlanResult dwa_result = dwa.compute(
-      {{1.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, dwa_path, free_map, 0.1});
+  const LocalPlanResult dwa_result =
+      dwa.compute({{1.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, dwa_path, free_map, 0.1});
   check(dwa_result.status == Status::kSuccess, "dwa success");
   check(dwa_result.command.vx > 0.0, "dwa forward");
   check(!dwa_result.trajectory.empty(), "dwa trajectory");
-  const LocalPlanResult dwa_goal = dwa.compute(
-      {{8.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, dwa_path, free_map, 0.1});
+  const LocalPlanResult dwa_goal =
+      dwa.compute({{8.5, 1.5, 0.0}, {0.0, 0.0, 0.0}, dwa_path, free_map, 0.1});
   check(dwa_goal.goal_reached, "dwa goal");
 
   DwaParams holonomic_dwa_params = dwa_params;

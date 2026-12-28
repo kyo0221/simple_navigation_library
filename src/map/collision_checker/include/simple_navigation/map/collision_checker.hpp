@@ -18,8 +18,7 @@ inline bool pointInPolygon(const Point2D& point,
     return false;
   }
   bool inside = false;
-  for (std::size_t i = 0, j = polygon.size() - 1; i < polygon.size();
-       j = i++) {
+  for (std::size_t i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
     const Point2D& a = polygon[i];
     const Point2D& b = polygon[j];
     const bool intersects =

@@ -42,10 +42,10 @@ inline Costmap2D inflate(const Costmap2D& costmap,
           }
           std::int8_t value = Costmap2D::kLethal;
           if (dist > params.inscribed_radius) {
-            const double ratio = std::exp(
-                -params.cost_scaling * (dist - params.inscribed_radius));
-            value = static_cast<std::int8_t>(
-                std::clamp(ratio * 100.0, 1.0, 99.0));
+            const double ratio = std::exp(-params.cost_scaling *
+                                          (dist - params.inscribed_radius));
+            value =
+                static_cast<std::int8_t>(std::clamp(ratio * 100.0, 1.0, 99.0));
           }
           if (value > output.cost(target)) {
             output.cost(target) = value;

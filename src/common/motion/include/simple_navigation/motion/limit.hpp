@@ -23,9 +23,9 @@ inline Twist2D applyLimits(const Twist2D& desired, const Twist2D& current,
   output.vy = std::clamp(
       applyAccelerationLimit(desired.vy, current.vy, limits.max_accel_y, dt),
       limits.min_vel_y, limits.max_vel_y);
-  output.wz = std::clamp(
-      applyAccelerationLimit(desired.wz, current.wz, limits.max_accel_theta, dt),
-      limits.min_vel_theta, limits.max_vel_theta);
+  output.wz = std::clamp(applyAccelerationLimit(desired.wz, current.wz,
+                                                limits.max_accel_theta, dt),
+                         limits.min_vel_theta, limits.max_vel_theta);
   return output;
 }
 
